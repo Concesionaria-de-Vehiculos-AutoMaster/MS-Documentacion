@@ -1,4 +1,4 @@
-package com.automaster.msdocumentacion.client;
+package com.automaster.msdocumentacion.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

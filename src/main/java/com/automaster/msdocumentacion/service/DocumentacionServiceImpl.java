@@ -12,6 +12,9 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Slf4j
 @Service
 public class DocumentacionServiceImpl {
@@ -25,18 +28,12 @@ public class DocumentacionServiceImpl {
     public DocumentacionResponseDTO registrarDocumentacion(DocumentacionRequestDTO request) {
         log.info("Iniciando registro de documentación para Vehiculo ID: {} y Cliente ID: {}", request.getIdVehiculo(), request.getIdCliente());
 
-        // 1. Validar que la patente no esté ya registrada
         if (documentacionRepository.existsByPatente(request.getPatente())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La patente " + request.getPatente() + " ya está registrada en el sistema.");
         }
-
-        // 2. Validar Cliente en MS-Clientes (Asumiendo que responde en el puerto 8083)
         validarCliente(request.getIdCliente());
-
-        // 3. Validar Vehículo en MS-Stock (Asumiendo que responde en el puerto 8080)
         validarVehiculo(request.getIdVehiculo());
 
-        // 4. Guardar Documentación
         Documentacion doc = new Documentacion();
         doc.setIdCliente(request.getIdCliente());
         doc.setIdVehiculo(request.getIdVehiculo());
@@ -56,7 +53,7 @@ public class DocumentacionServiceImpl {
         log.info("Consultando MS-Clientes para verificar ID: {}", idCliente);
         try {
             webClientBuilder.build().get()
-                    .uri("http://localhost:8083/api/clientes/" + idCliente)
+                    .uri("http://localhost:8083/api/v1/clientes/" + idCliente)
                     .retrieve()
                     .bodyToMono(Void.class)
                     .block();
@@ -72,7 +69,7 @@ public class DocumentacionServiceImpl {
         log.info("Consultando MS-Stock para verificar ID: {}", idVehiculo);
         try {
             webClientBuilder.build().get()
-                    .uri("http://localhost:8080/api/stock/" + idVehiculo)
+                    .uri("http://localhost:8080/api/v1/stock/" + idVehiculo)
                     .retrieve()
                     .bodyToMono(Void.class)
                     .block();
@@ -95,5 +92,34 @@ public class DocumentacionServiceImpl {
                 doc.getMontoImpuesto(),
                 doc.getFechaVencimientoImpuesto()
         );
+    }
+
+    public void eliminarDocumenatcion(Long id) {
+        log.info("Iniciando eliminación de Documentacion con ID: {}", id);
+        if (!documentacionRepository.existsById(id)) {
+            log.error("Error al eliminar: Documentacion ID {} no encontrado", id);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No se puede eliminar porque la Documentacion no existe.");
+        }
+        documentacionRepository.deleteById(id);
+        log.info("Documentacion ID {} eliminado con éxito", id);
+    }
+
+
+    public List<DocumentacionResponseDTO> listarTodos() {
+        log.info("Buscando todos los Documentacion en la base de datos");
+        List<Documentacion> documentacion = documentacionRepository.findAll();
+        return documentacion.stream()
+                .map(this::mapearADTO)
+                .collect(Collectors.toList());
+    }
+
+    public DocumentacionResponseDTO buscarPorId(Long id) {
+        log.info("Consultando base de datos por documentacion con id: {}", id);
+        Documentacion documentacion = documentacionRepository.findById(id)
+                .orElseThrow(() -> {
+                    log.error("Búsqueda fallida: No se encontró documentacion con id {}", id);
+                    return new ResponseStatusException(HttpStatus.NOT_FOUND, "La documentacion no existe en los registros.");
+                });
+        return mapearADTO(documentacion);
     }
 }

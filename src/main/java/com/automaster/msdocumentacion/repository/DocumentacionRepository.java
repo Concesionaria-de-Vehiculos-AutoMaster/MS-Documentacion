@@ -7,4 +7,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface DocumentacionRepository extends JpaRepository<Documentacion, Long> {
     boolean existsByPatente(String patente);
+
 }

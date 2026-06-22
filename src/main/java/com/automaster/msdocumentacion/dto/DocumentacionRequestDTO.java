@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Data;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 public class DocumentacionRequestDTO {
@@ -29,5 +29,5 @@ public class DocumentacionRequestDTO {
     private Double montoImpuesto;
 
     @NotNull(message = "La fecha de vencimiento es obligatoria")
-    private LocalDate fechaVencimientoImpuesto;
+    private LocalDateTime fechaVencimientoImpuesto;
 }

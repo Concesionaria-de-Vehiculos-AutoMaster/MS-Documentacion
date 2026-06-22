@@ -3,7 +3,7 @@ package com.automaster.msdocumentacion.dto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 @AllArgsConstructor
@@ -16,5 +16,5 @@ public class DocumentacionResponseDTO {
     private String estadoPatente;
     private Boolean impuestoPagado;
     private Double montoImpuesto;
-    private LocalDate fechaVencimientoImpuesto;
+    private LocalDateTime fechaVencimientoImpuesto;
 }

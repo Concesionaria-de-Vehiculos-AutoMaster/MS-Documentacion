@@ -2,7 +2,7 @@ package com.automaster.msdocumentacion.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "documentacion")
@@ -31,5 +31,5 @@ public class Documentacion {
     private Double montoImpuesto;
 
     @Column(nullable = false)
-    private LocalDate fechaVencimientoImpuesto;
+    private LocalDateTime fechaVencimientoImpuesto;
 }
